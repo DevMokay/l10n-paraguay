@@ -275,3 +275,22 @@ class TestKudeGeneration(TransactionCase):
 
         self.assertEqual(move.nodica_py_edi_status, "accepted")
         self.assertFalse(move.nodica_py_kude_pdf)
+
+    @patch("pykude.auto_kude")
+    def test_action_preview_kude_creates_attachment(self, mock_auto_kude):
+        """El botón de vista previa del KuDE crea el adjunto aunque pykude devuelva bytearray."""
+        mock_kude_obj = MagicMock()
+        mock_kude_obj.output.return_value = bytearray(self.sample_pdf)
+        mock_auto_kude.return_value = mock_kude_obj
+
+        move = self._create_invoice_with_xml(cdc="2" * 43)
+        action = move.action_preview_kude()
+
+        self.assertTrue(action)
+        attachment = self.env["ir.attachment"].search(
+            [("res_model", "=", "account.move"), ("res_id", "=", move.id),
+             ("name", "like", "KUDE_preview_")],
+            limit=1,
+        )
+        self.assertTrue(attachment)
+        self.assertEqual(attachment.raw.content, self.sample_pdf)

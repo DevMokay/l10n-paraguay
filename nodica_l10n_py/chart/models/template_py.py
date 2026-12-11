@@ -8,6 +8,21 @@ from odoo.addons.account.models.chart_template import template
 class AccountChartTemplate(models.AbstractModel):
     _inherit = "account.chart.template"
 
+    def _select_chart_template(self, country=None):
+        """Para Paraguay, poner primero el plan py_nodica.
+
+        Si otro plan paraguayo está disponible (p. ej. el l10n_py de OCA en el
+        mismo addons path), Odoo los ordena por nombre de módulo y elegiría ese.
+        """
+        res = super()._select_chart_template(country=country)
+        country = country if country is not None else self.env.company.country_id
+        if country and country.code == "PY":
+            for i, (code, _name) in enumerate(res):
+                if code == "py_nodica":
+                    res.insert(0, res.pop(i))
+                    break
+        return res
+
     @template("py_nodica")
     def _get_py_template_data(self):
         return {

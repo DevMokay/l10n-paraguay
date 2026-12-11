@@ -1391,7 +1391,7 @@ class AccountMove(models.Model):
         attachment = self.env["ir.attachment"].create(
             {
                 "name": f"KUDE_preview_{self.name or self.id}.pdf",
-                "raw": pdf_bytes,
+                "raw": BinaryBytes(bytes(pdf_bytes)),
                 "mimetype": "application/pdf",
                 "res_model": self._name,
                 "res_id": self.id,

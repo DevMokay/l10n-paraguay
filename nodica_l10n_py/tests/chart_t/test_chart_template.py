@@ -69,3 +69,22 @@ class TestChartTemplatePy(AccountTestInvoicingCommon):
         self.assertEqual(
             partner.property_account_receivable_id, self.company.receivable_account_id
         )
+
+
+@tagged("post_install", "-at_install")
+class TestChartTemplateSelection(AccountTestInvoicingCommon):
+    def test_py_nodica_first_for_paraguay(self):
+        """Con otro plan paraguayo disponible (p. ej. l10n_py de OCA), se elige py_nodica."""
+        from unittest.mock import patch
+
+        chart = self.env["account.chart.template"]
+        country_py = self.env.ref("base.py")
+        mapping = dict(chart._get_chart_template_mapping())
+        mapping = {
+            "py": {"name": "Plan OCA (simulado)", "country_id": country_py.id,
+                   "module": "l10n_py", "visible": True},
+            **mapping,
+        }
+        with patch.object(type(chart), "_get_chart_template_mapping",
+                          lambda self, get_all=False: mapping):
+            self.assertEqual(chart._guess_chart_template(country_py), "py_nodica")

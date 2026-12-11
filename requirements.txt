@@ -2,6 +2,8 @@
 # Versiones fijadas = las probadas en el laboratorio Odoo 20 (240/240 pruebas).
 sifen[sign,transmissao]==0.2.0
 pykude==0.1.0
+# la trae sifen; se declara porque el add-on la importa directo
+xsdata
 # signxml 4.x pide una cryptography más nueva que la que trae Odoo 20 (41.0.7); se fija la 3.2.2.
 signxml==3.2.2
 # Estas ya vienen con Odoo 20; se listan sin versión para no pisar las del sistema.

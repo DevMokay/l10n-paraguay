@@ -35,7 +35,13 @@ Objetivo (Nodica): publicarlo en la tienda de Odoo y que el envío de documentos
    declara `countries: ["py"]` y tiene `<módulo>/models/template_*.py`. Los CSV van en `<módulo>/data/template/`.
    Si falta algo, Odoo carga el plan genérico (EE.UU., dólares) sin avisar.
 2. El país del plan se deduce del código, de lo que está antes del primer `_`: por eso `py_nodica` y no `nodica_py`.
-3. Con dos planes con el mismo código (`py`) en el addons-path, Odoo puede elegir el de otro módulo e intentar instalarlo.
+3. Con dos planes del mismo país en el addons-path, Odoo los ordena por nombre de módulo: `l10n_py` (OCA) gana a
+   `nodica_l10n_py` aunque no esté instalado, y Odoo lo instala solo al crear una empresa paraguaya. Por eso
+   `_select_chart_template` pone primero `py_nodica`, y el repo que va a odoo.sh lleva **solo** `nodica_l10n_py`.
+6. Un add-on de país sin `auto_install` no se instala junto con Facturación: si el cliente instala Facturación primero,
+   la empresa queda con el plan genérico en dólares. Por eso `'auto_install': ['account']` (con `countries: ['py']`
+   solo se dispara si hay una empresa paraguaya).
+7. `ir.attachment.raw` no acepta `bytes`/`bytearray` sueltos en Odoo 20: envolver en `BinaryBytes(bytes(...))`.
 4. `--test-tags=/nodica_l10n_py` no corre nada: Odoo 20 toma «/…py» como ruta de archivo. Usar `--test-tags=nodica_l10n_py`.
 5. `l10n_py.` es a la vez nombre de módulo y prefijo de objetos: al reescribir ids XML hay que distinguirlos.
 
@@ -44,5 +50,13 @@ Objetivo (Nodica): publicarlo en la tienda de Odoo y que el envío de documentos
 ```
 odoo -d <base> -i nodica_l10n_py --test-tags=nodica_l10n_py --stop-after-init
 ```
-Librerías de Python necesarias: `sifen` (importa `pysifen`; NO instalar el paquete `pysifen`), `pykude`, `qrcode`,
-`num2words`, `python-stdnum`, `cryptography`, `requests`.
+Librerías de Python: las fija `requirements.txt` (odoo.sh lo instala solo). `sifen` importa `pysifen`: NO instalar
+el paquete `pysifen`. `signxml` va en 3.2.2 porque la 4.x pide una `cryptography` más nueva que la de Odoo 20.
+
+## Correcciones posteriores a OCA (review adversarial del 11/12/2026)
+
+- Preferencia del plan `py_nodica` cuando hay otro plan paraguayo disponible (tropiezo 3).
+- `auto_install` con Facturación (tropiezo 6).
+- Vista previa del KuDE: daba error al guardar el PDF (tropiezo 7; venía así de OCA).
+- `xsdata` declarado como dependencia (se importaba directo y llegaba de rebote por `sifen`).
+- Pruebas nuevas para la vista previa del KuDE y para la elección del plan.
