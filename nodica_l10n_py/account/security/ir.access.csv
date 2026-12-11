@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_nodica_py_authorization_user,nodica_py.authorization.user,nodica_py.authorization,account.group_account_invoice,r,
+access_nodica_py_authorization_manager,nodica_py.authorization.manager,nodica_py.authorization,account.group_account_manager,crud,
+access_nodica_py_authorization_advisor,nodica_py.authorization.advisor,nodica_py.authorization,account.group_account_readonly,r,

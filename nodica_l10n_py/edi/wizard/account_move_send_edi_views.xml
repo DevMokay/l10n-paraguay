@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_nodica_py_edi_send_wizard" model="ir.ui.view">
+        <field name="name">nodica_py.edi.send.wizard.form</field>
+        <field name="model">nodica_py.edi.send.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="invoice_id" readonly="1" />
+                    </group>
+                    <footer>
+                        <button
+                            string="Enviar"
+                            name="action_send"
+                            type="object"
+                            class="oe_highlight"
+                        />
+                        <button
+                            string="Cancelar"
+                            class="btn-secondary"
+                            special="cancel"
+                        />
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

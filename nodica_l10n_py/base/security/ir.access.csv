@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+access_nodica_py_neighborhood,access_nodica_py_neighborhood,nodica_py.neighborhood,base.group_user,r,
